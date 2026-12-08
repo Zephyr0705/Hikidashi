@@ -54,13 +54,30 @@
 ## 動作環境
 
 - Windows 10（バージョン 1809 以降）/ Windows 11
-- [.NET 9 デスクトップ ランタイム](https://dotnet.microsoft.com/download/dotnet/9.0)
+- 64 ビット版（x64）の Windows
 - 翻訳に Ollama を使う場合は、[Ollama](https://ollama.com/) と翻訳に使うモデル
 - 文字の読み取りには、Windows に読み取りたい言語の「光学式文字認識」が入っている必要があります（日本語版 Windows なら通常は入っています）
 
 ## 使い始める
 
-まだ配布用のファイル（Releases）は用意していません。いまはソースからビルドして使います。
+1. [Releases](https://github.com/Zephyr0705/Hikidashi/releases) から `Hikidashi-v0.1.0-win-x64.zip` をダウンロードします。
+2. zip を右クリック →「すべて展開」で、好きな場所（例：`ドキュメント\Hikidashi`）に展開します。
+3. `Hikidashi.exe` をダブルクリックで起動します。.NET などを別に入れる必要はありません。
+4. 通知領域（画面右下）にアイコンが出たら準備完了です。`Ctrl + Alt + V` でパネルを開いてみてください。
+
+### 「Windows によって PC が保護されました」と出たとき
+Hikidashi の exe にはコード署名をしていないため、初めて起動したときに Windows の SmartScreen がこの画面を出すことがあります。
+「詳細情報」を押すと出てくる「実行」ボタンで起動できます（2 回目からは出ません）。
+
+### Windows の起動時に自動で起動したいとき
+`Win + R` で `shell:startup` と入力して Enter を押し、開いたフォルダに `Hikidashi.exe` のショートカットを置いてください。
+
+### やめるとき
+通知領域のアイコンを右クリック →「終了」で終わります。
+アンインストールは、展開したフォルダと `%LOCALAPPDATA%\Hikidashi`（設定と履歴）を削除するだけです。
+
+### ソースからビルドする場合
+[.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0) が必要です。
 
 ```
 git clone https://github.com/Zephyr0705/Hikidashi.git
@@ -68,8 +85,11 @@ cd Hikidashi
 dotnet run --project src/Hikidashi
 ```
 
-ビルドには [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0) が必要です。
-起動すると、通知領域にアイコンが出ます。`Ctrl + Alt + V` でパネルを開いてみてください。
+配布用の exe（.NET を含めた 1 つのファイル）は、次のコマンドで作れます。
+
+```
+dotnet publish src/Hikidashi -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o publish/Hikidashi
+```
 
 ### PrintScreen キーを使いたい場合
 Windows 11 では PrintScreen キーに Snipping Tool が割り当てられています。
