@@ -1,0 +1,33 @@
+# ビルドでできるファイル
+bin/
+obj/
+publish/
+*.user
+*.suo
+
+# Visual Studio / Rider / VS Code
+.vs/
+.idea/
+.vscode/
+*.DotSettings.user
+
+# NuGet
+packages/
+*.nupkg
+
+# テスト結果・ログ
+TestResults/
+*.log
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# 秘密情報（念のため）
+.env
+*.pfx
+appsettings.local.json
+
+# 仕様書（公開しない）
+Hikidashi_仕様.md

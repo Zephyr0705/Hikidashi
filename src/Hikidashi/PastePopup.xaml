@@ -1,0 +1,29 @@
+<Window x:Class="Hikidashi.PastePopup"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="貼り方を選ぶ"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Topmost="True"
+        SizeToContent="WidthAndHeight"
+        WindowStartupLocation="Manual"
+        Left="-10000" Top="-10000"
+        FontFamily="Yu Gothic UI, Segoe UI"
+        Foreground="#EDEDED"
+        PreviewKeyDown="Window_PreviewKeyDown"
+        Deactivated="Window_Deactivated">
+    <Border x:Name="Frame" Background="#262626" BorderBrush="#4A4A4A" BorderThickness="1" CornerRadius="10" Padding="8"
+            Margin="10">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="16" ShadowDepth="2" Opacity="0.5" />
+        </Border.Effect>
+        <StackPanel Width="340">
+            <TextBlock x:Name="TitleText" Text="貼り方を選ぶ" FontSize="13" FontWeight="SemiBold" Margin="8,4,8,6" />
+            <StackPanel x:Name="Rows" />
+            <TextBlock x:Name="HintText" Margin="8,4,8,2" FontSize="10" Foreground="#8A8A8A" TextWrapping="Wrap" />
+        </StackPanel>
+    </Border>
+</Window>

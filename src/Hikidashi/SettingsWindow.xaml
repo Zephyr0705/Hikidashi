@@ -1,0 +1,388 @@
+<Window x:Class="Hikidashi.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Hikidashi"
+        Title="Hikidashi の設定"
+        Width="820" Height="720" MinWidth="640" MinHeight="480"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="Yu Gothic UI, Segoe UI"
+        FontSize="13"
+        Background="#F5F5F5">
+
+    <Window.Resources>
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,22,0,8" />
+        </Style>
+        <Style x:Key="Note" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#666" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+        </Style>
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="BorderBrush" Value="#E3E3E3" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="14,10" />
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="12,4" />
+            <Setter Property="MinWidth" Value="80" />
+        </Style>
+    </Window.Resources>
+
+    <TabControl Margin="10" Padding="0">
+        <TabItem Header="履歴" Padding="16,6">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="20,0,20,20">
+
+                    <!-- 保存先 -->
+                    <TextBlock Text="保存先" Style="{StaticResource SectionTitle}" />
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="フォルダを開く" Margin="8,0,0,0" Click="OpenFolder_Click" />
+                        <TextBox x:Name="FolderText" IsReadOnly="True" VerticalContentAlignment="Center" Padding="4,3" />
+                    </DockPanel>
+
+                    <!-- 使用容量 -->
+                    <TextBlock Text="使用容量（週ごと）" Style="{StaticResource SectionTitle}" />
+                    <TextBlock x:Name="TotalText" Style="{StaticResource Note}" />
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock x:Name="UsageEmpty" Text="まだ履歴がありません。" Foreground="#888" Visibility="Collapsed" />
+                            <ItemsControl x:Name="UsageList">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type local:UsageRow}">
+                                        <Grid Margin="0,3">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="210" />
+                                                <ColumnDefinition Width="120" />
+                                                <ColumnDefinition Width="80" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" Text="{Binding CountText}" Foreground="#666"
+                                                       VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="2" Text="{Binding SizeText}" TextAlignment="Right"
+                                                       VerticalAlignment="Center" Margin="0,0,10,0"
+                                                       FontWeight="{Binding SizeWeight}" />
+                                            <ProgressBar Grid.Column="3" Height="10" Minimum="0" Maximum="1"
+                                                         Value="{Binding Ratio, Mode=OneWay}" Foreground="{Binding BarBrush}"
+                                                         Background="#EEE" BorderThickness="0" VerticalAlignment="Center" />
+                                            <Button Grid.Column="4" Content="週を削除" Margin="10,0,0,0" MinWidth="0"
+                                                    Padding="8,2" Click="DeleteWeek_Click" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 期間を指定して削除 -->
+                    <TextBlock Text="期間を指定して削除" Style="{StaticResource SectionTitle}" />
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <DatePicker x:Name="FromDate" Width="170" SelectedDateFormat="Short"
+                                            SelectedDateChanged="Range_Changed" />
+                                <TextBlock Text="〜" VerticalAlignment="Center" Margin="8,0" />
+                                <DatePicker x:Name="ToDate" Width="170" SelectedDateFormat="Short"
+                                            SelectedDateChanged="Range_Changed" />
+                                <Button x:Name="RangeDeleteButton" Content="この期間を削除" Margin="14,0,0,0"
+                                        Click="DeleteRange_Click" />
+                            </StackPanel>
+                            <TextBlock x:Name="RangeInfo" Foreground="#666" Margin="0,8,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- ごみ箱 -->
+                    <TextBlock Text="ごみ箱" Style="{StaticResource SectionTitle}" />
+                    <TextBlock x:Name="TrashNote" Style="{StaticResource Note}" />
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock x:Name="TrashEmpty" Text="ごみ箱は空です。" Foreground="#888" Visibility="Collapsed" />
+                            <ItemsControl x:Name="TrashList">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type local:TrashRow}">
+                                        <Grid Margin="0,3">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="130" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="80" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding DeletedAtText}" Foreground="#666" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Description}" VerticalAlignment="Center"
+                                                       TextTrimming="CharacterEllipsis" ToolTip="{Binding Description}" />
+                                            <TextBlock Grid.Column="2" Text="{Binding SizeText}" TextAlignment="Right"
+                                                       VerticalAlignment="Center" Margin="0,0,10,0" Foreground="#666" />
+                                            <Button Grid.Column="3" Content="元に戻す" MinWidth="0" Padding="8,2"
+                                                    Click="Restore_Click" />
+                                            <Button Grid.Column="4" Content="完全に削除" MinWidth="0" Padding="8,2"
+                                                    Margin="6,0,0,0" Click="Purge_Click" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                    <Button x:Name="EmptyTrashButton" Content="ごみ箱を空にする" HorizontalAlignment="Right"
+                            Margin="0,8,0,0" Click="EmptyTrash_Click" />
+                </StackPanel>
+            </ScrollViewer>
+        </TabItem>
+
+        <TabItem Header="撮影" Padding="16,6">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="20,0,20,20">
+                    <TextBlock Text="スクリーンショットの保存先" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Style="{StaticResource Note}"
+                               Text="撮った画像はこのフォルダに保存し、同時にクリップボードと履歴にも入れます。" />
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="既定に戻す" Margin="8,0,0,0" Click="ResetShotFolder_Click" />
+                        <Button DockPanel.Dock="Right" Content="変更…" Margin="8,0,0,0" Click="ChangeShotFolder_Click" />
+                        <Button DockPanel.Dock="Right" Content="開く" Margin="8,0,0,0" Click="OpenShotFolder_Click" />
+                        <TextBox x:Name="ShotFolderText" IsReadOnly="True" VerticalContentAlignment="Center" Padding="4,3" />
+                    </DockPanel>
+
+                    <TextBlock Text="撮り方" Style="{StaticResource SectionTitle}" />
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock TextWrapping="Wrap" LineHeight="22">
+                                <Run FontWeight="SemiBold" Text="撮影画面：" />
+                                <Run Text="画面が暗くなったら、撮りたい部分をドラッグで囲みます。上のツールバーの「全画面」で、そのモニター全体を撮れます。Esc または右クリックでやめます。" />
+                                <LineBreak />
+                                <Run FontWeight="SemiBold" Text="全画面撮影：" />
+                                <Run Text="撮影画面を出さずに、マウスのあるモニターをすぐ撮ります。" />
+                                <LineBreak />
+                                <Run FontWeight="SemiBold" Text="撮ったあと：" />
+                                <Run Text="右下に通知が出ます。通知をクリックするとクリップボード画面が開きます。" />
+                            </TextBlock>
+                            <Button Content="今すぐ撮影画面を開く" HorizontalAlignment="Left" Margin="0,10,0,0"
+                                    Click="StartCapture_Click" />
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="文字の読み取り（OCR）" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Style="{StaticResource Note}"
+                               Text="Windows に入っている文字認識を使います。画像や文字は PC の外に送りません。" />
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="読み取る言語" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                <ComboBox x:Name="OcrLanguageBox" Width="280" SelectionChanged="OcrLanguage_Changed" />
+                            </StackPanel>
+                            <TextBlock x:Name="OcrInfo" TextWrapping="Wrap" Foreground="#666" Margin="0,10,0,0" LineHeight="20" />
+                            <Button Content="Windows の言語設定を開く" HorizontalAlignment="Left" Margin="0,10,0,0"
+                                    Click="OpenLanguageSettings_Click" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </TabItem>
+
+        <TabItem Header="ショートカット" Padding="16,6">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="20,0,20,20">
+                    <TextBlock Text="ショートカットキー" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Style="{StaticResource Note}"
+                               Text="欄をクリックしてから、使いたいキーを押すと登録されます。Backspace で解除、Esc でやめます。ほかのアプリと重なるキーは登録できません。" />
+                    <Border Style="{StaticResource Card}">
+                        <Grid x:Name="HotkeyGrid">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="200" />
+                                <ColumnDefinition Width="220" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                        </Grid>
+                    </Border>
+
+                    <TextBlock Text="複数の項目を貼るとき" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Style="{StaticResource Note}"
+                               Text="複数の項目を選んで Enter を押すと、カーソルの近くに選んだ項目の一覧が出ます。Ctrl + ホイール（または Ctrl + 十字キー）で選んで Ctrl + V で貼り、続けて別の項目も貼れます（Ctrl なしの十字キーや Enter は、ふつうのカーソル移動・改行になります）。一覧のキーは下の「貼り付けの一覧の操作キー」で変えられます。Shift + Enter で貼ると、「まとめて貼る」「1枚の画像にまとめる」などの貼り方を選べます。" />
+                    <Border Style="{StaticResource Card}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="200" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="複数の項目を Enter で貼るとき" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            <ComboBox x:Name="PasteDefaultBox" Grid.Column="1" Width="360" HorizontalAlignment="Left"
+                                      SelectionChanged="PasteDefaultBox_SelectionChanged" />
+                        </Grid>
+                    </Border>
+
+                    <TextBlock Text="貼り付けの一覧の操作キー" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Style="{StaticResource Note}"
+                               Text="一覧が出ている間だけ使うキーです。欄をクリックしてから、使いたいキー（Ctrl などとの組み合わせも可）を押してください。ここで決めたキーは貼り付け先のアプリには届かないので、Enter や ↑↓ など文字入力で使うキーは、Ctrl などと組み合わせるのがおすすめです。" />
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <Grid x:Name="PickerKeyGrid">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="200" />
+                                    <ColumnDefinition Width="220" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                            </Grid>
+                            <Grid Margin="0,6,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="200" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="ホイール・番号キー（1〜9）と組み合わせるキー" VerticalAlignment="Center"
+                                           TextWrapping="Wrap" />
+                                <ComboBox x:Name="PickerWheelBox" Grid.Column="1" Width="220" HorizontalAlignment="Left"
+                                          SelectionChanged="PickerWheelBox_SelectionChanged" />
+                            </Grid>
+                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                <Button Content="初期設定に戻す" Click="ResetPickerKeys_Click" />
+                                <TextBlock x:Name="PickerKeyStatus" Margin="12,0,0,0" VerticalAlignment="Center"
+                                           FontSize="12" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="「貼り方を選ぶ」ポップアップの操作キー" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Style="{StaticResource Note}"
+                               Text="Shift + Enter で出る「貼り方を選ぶ」ポップアップで使います。欄をクリックしてから、使いたいキーを1つ押してください。数字の 1〜9（その番号をすぐ選ぶ）は使えません。" />
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <Grid x:Name="PopupKeyGrid">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="200" />
+                                    <ColumnDefinition Width="220" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                            </Grid>
+                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                <Button Content="初期設定に戻す" Click="ResetPopupKeys_Click" />
+                                <TextBlock x:Name="PopupKeyStatus" Margin="12,0,0,0" VerticalAlignment="Center"
+                                           FontSize="12" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="PrintScreen キーを使いたい場合" Style="{StaticResource SectionTitle}" />
+                    <Border Style="{StaticResource Card}" Background="#FFF8E6" BorderBrush="#F2D78C">
+                        <StackPanel>
+                            <TextBlock TextWrapping="Wrap" LineHeight="20"
+                                       Text="Windows 11 では、PrintScreen キーに「Snipping Tool（切り取り＆スケッチ）」が割り当てられています。Hikidashi で使うと、両方が同時に動いてしまいます。Windows の設定（アクセシビリティ → キーボード）で「Print Screen キーを使用して画面キャプチャを開く」をオフにしてください。" />
+                            <Button Content="Windows のキーボード設定を開く" HorizontalAlignment="Left" Margin="0,10,0,0"
+                                    Click="OpenWindowsKeyboardSettings_Click" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </TabItem>
+        <TabItem Header="表示" Padding="16,6">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="20,0,20,20">
+                    <TextBlock Text="背景の不透明度" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Style="{StaticResource Note}"
+                               Text="値を小さくすると背景が透けて、後ろの画面が見えるようになります（文字や画像は薄くなりません）。次に開いたときから反映されます。" />
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <Grid x:Name="OpacityGrid">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="200" />
+                                    <ColumnDefinition Width="260" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                            </Grid>
+                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                <Button Content="初期設定に戻す" Click="ResetOpacity_Click" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </TabItem>
+
+        <TabItem Header="翻訳" Padding="16,6">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="20,0,20,20">
+                    <TextBlock Text="翻訳エンジン" Style="{StaticResource SectionTitle}" />
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <ComboBox x:Name="EngineBox" Width="300" HorizontalAlignment="Left"
+                                      SelectionChanged="Engine_Changed" />
+                            <TextBlock x:Name="EngineDesc" TextWrapping="Wrap" Foreground="#555" Margin="0,8,0,0" LineHeight="20" />
+
+                            <!-- Ollama -->
+                            <StackPanel x:Name="OllamaPanel" Margin="0,12,0,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="接続先" Width="80" VerticalAlignment="Center" />
+                                    <TextBox x:Name="OllamaUrlBox" Width="280" Padding="4,3" TextChanged="OllamaUrl_Changed" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                    <TextBlock Text="モデル" Width="80" VerticalAlignment="Center" />
+                                    <ComboBox x:Name="OllamaModelBox" Width="280" IsEditable="True"
+                                              LostFocus="OllamaModel_Changed" SelectionChanged="OllamaModel_SelectionChanged" />
+                                    <Button Content="一覧を取得" Margin="8,0,0,0" Click="FetchOllamaModels_Click" />
+                                </StackPanel>
+                                <TextBlock x:Name="OllamaStatus" Foreground="#666" Margin="80,6,0,0" TextWrapping="Wrap"
+                                           Text="空欄のときは、Ollama に入っている最初のモデルを使います。" />
+                            </StackPanel>
+
+                            <!-- API キー -->
+                            <StackPanel x:Name="KeyPanel" Margin="0,12,0,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="API キー" Width="80" VerticalAlignment="Center" />
+                                    <PasswordBox x:Name="ApiKeyBox" Width="280" Padding="4,3" />
+                                    <Button Content="保存" Margin="8,0,0,0" Click="SaveKey_Click" />
+                                    <Button Content="削除" Margin="6,0,0,0" Click="DeleteKey_Click" />
+                                </StackPanel>
+                                <TextBlock x:Name="KeyStatus" Margin="80,6,0,0" TextWrapping="Wrap" />
+                                <TextBlock x:Name="KeyHelp" Foreground="#666" Margin="80,4,0,0" TextWrapping="Wrap" LineHeight="20" />
+                            </StackPanel>
+
+                            <!-- モデル（Claude・ChatGPT） -->
+                            <StackPanel x:Name="ModelPanel" Orientation="Horizontal" Margin="0,8,0,0">
+                                <TextBlock Text="モデル" Width="80" VerticalAlignment="Center" />
+                                <TextBox x:Name="ModelBox" Width="280" Padding="4,3" TextChanged="Model_Changed" />
+                                <TextBlock x:Name="ModelHelp" Foreground="#666" Margin="8,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="言語" Style="{StaticResource SectionTitle}" />
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="元の言語" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <ComboBox x:Name="FromBox" Width="170" SelectionChanged="Lang_Changed" />
+                            <TextBlock Text="→" VerticalAlignment="Center" Margin="12,0" />
+                            <TextBlock Text="訳す先" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <ComboBox x:Name="ToBox" Width="170" SelectionChanged="Lang_Changed" />
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="AI への追加の指示（Ollama・Claude・ChatGPT）" Style="{StaticResource SectionTitle}" />
+                    <TextBox x:Name="InstructionBox" Padding="4,3" TextChanged="Instruction_Changed"
+                             ToolTip="例：です・ます調で／専門用語は英語のまま残して" />
+                    <TextBlock Style="{StaticResource Note}" Margin="0,4,0,0"
+                               Text="例：「です・ます調で」「専門用語は英語のまま残して」。DeepL と Google では使われません。" />
+
+                    <TextBlock Text="外部サービスに送るとき" Style="{StaticResource SectionTitle}" />
+                    <CheckBox x:Name="ConfirmExternalBox" Content="送信する前に確認を出す（Ollama 以外）"
+                              Checked="ConfirmExternal_Changed" Unchecked="ConfirmExternal_Changed" />
+
+                    <TextBlock Text="試す" Style="{StaticResource SectionTitle}" />
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <Button x:Name="TestButton" Content="試しに翻訳する" Click="TestTranslate_Click" />
+                                <TextBlock Text="「Hello! This is a translation test.」を、今の設定で訳します。"
+                                           Foreground="#666" VerticalAlignment="Center" Margin="10,0,0,0" />
+                            </StackPanel>
+                            <TextBlock x:Name="TestResult" TextWrapping="Wrap" Margin="0,8,0,0" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </TabItem>
+    </TabControl>
+</Window>

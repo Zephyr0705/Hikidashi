@@ -1,0 +1,22 @@
+<Window x:Class="Hikidashi.ConfirmDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Hikidashi"
+        SizeToContent="WidthAndHeight"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Topmost="True"
+        FontFamily="Yu Gothic UI, Segoe UI"
+        FontSize="13"
+        Background="White">
+    <StackPanel Margin="24,20,24,18" MinWidth="320" MaxWidth="460">
+        <TextBlock x:Name="MessageText" TextWrapping="Wrap" FontSize="14" />
+        <TextBlock x:Name="NoteText" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="#666" />
+        <CheckBox x:Name="PinnedCheck" Margin="0,14,0,0" Visibility="Collapsed" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+            <Button x:Name="OkButton" Content="削除する" IsDefault="True" MinWidth="96" Padding="12,5"
+                    Click="Ok_Click" />
+            <Button Content="やめる" IsCancel="True" MinWidth="96" Padding="12,5" Margin="8,0,0,0" />
+        </StackPanel>
+    </StackPanel>
+</Window>

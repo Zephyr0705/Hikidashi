@@ -1,0 +1,43 @@
+<Window x:Class="Hikidashi.CaptureToast"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Hikidashi"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        Topmost="True"
+        SizeToContent="WidthAndHeight"
+        WindowStartupLocation="Manual"
+        Left="-32000" Top="-32000"
+        FontFamily="Yu Gothic UI, Segoe UI"
+        Cursor="Hand"
+        MouseLeftButtonUp="Window_MouseLeftButtonUp"
+        MouseEnter="Window_MouseEnter"
+        MouseLeave="Window_MouseLeave">
+    <Border Background="#F0202020" CornerRadius="10" BorderBrush="#40FFFFFF" BorderThickness="1"
+            Padding="10" Margin="8">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="16" ShadowDepth="2" Opacity="0.4" />
+        </Border.Effect>
+        <StackPanel Orientation="Horizontal">
+            <Border x:Name="ThumbBox" Background="#111" CornerRadius="4" Width="120" Height="72">
+                <Image x:Name="Thumb" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+            </Border>
+            <StackPanel x:Name="TextPanel" Margin="12,0,6,0" VerticalAlignment="Center" MaxWidth="220">
+                <TextBlock x:Name="TitleText" Text="コピーしました" Foreground="White" FontSize="14"
+                           FontWeight="SemiBold" TextWrapping="Wrap" />
+                <Border x:Name="PreviewBox" Background="#2B2B2B" CornerRadius="4" Padding="6,4" Margin="0,6,0,0"
+                        Visibility="Collapsed">
+                    <TextBlock x:Name="PreviewText" Foreground="#E0E0E0" FontSize="12" TextWrapping="Wrap"
+                               TextTrimming="CharacterEllipsis" MaxHeight="54" />
+                </Border>
+                <TextBlock x:Name="HintLine" Text="クリックで履歴を開く" Foreground="#AAAAAA" FontSize="11" Margin="0,4,0,0" />
+                <TextBlock x:Name="PathText" Foreground="#888888" FontSize="10" Margin="0,2,0,0"
+                           TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>
