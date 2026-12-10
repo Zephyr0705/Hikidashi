@@ -388,11 +388,11 @@
                     <Button x:Name="DragModeButton" Style="{StaticResource HeaderAction}" FontSize="12"
                             Margin="0,0,10,0" Click="DragModeButton_Click"
                             ToolTip="ドラッグでほかのアプリに渡すときの貼り方（テキストと画像が混ざっているとき）" />
-                    <TextBlock FontSize="11" Foreground="{StaticResource SubText}" VerticalAlignment="Center"
-                               ToolTip="Ctrl / Shift + クリック：複数選択（選んだ順に並びます）&#x0a;複数選んで Enter：一覧から選んで貼る&#x0a;Shift + Enter：貼り方を選んで全部貼る&#x0a;ドラッグ：ほかのアプリへ渡す&#x0a;右クリック：ピン留め・翻訳・削除など&#x0a;Del：削除　Ctrl+F：検索"
-                               Text="クリック：コピー　ダブルクリック / Enter：貼り付け　Esc：閉じる" />
+                    <TextBlock x:Name="HelpText" FontSize="11" Foreground="{StaticResource SubText}" VerticalAlignment="Center" />
                     <Button Content="⚙ 設定" Style="{StaticResource HeaderAction}" Margin="12,0,0,0" FontSize="12"
                             Click="Settings_Click" ToolTip="設定・履歴の管理（使用容量、期間を指定して削除、ごみ箱）" />
+                    <Button Content="✕" Style="{StaticResource HeaderAction}" Margin="4,0,0,0" FontSize="13"
+                            Click="ClosePanel_Click" ToolTip="パネルを閉じる（Esc、または開いたときと同じキーでも閉じます）" />
                 </StackPanel>
             </Grid>
 

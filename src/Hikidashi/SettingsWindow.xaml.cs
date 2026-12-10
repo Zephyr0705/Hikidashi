@@ -39,7 +39,44 @@ public partial class SettingsWindow : Window
         BuildOpacityRows();
         BuildOcrLanguages();
         BuildTranslation();
+        BuildGeneral();
         Refresh();
+    }
+
+    // ───────────── 全般 ─────────────
+
+    private void BuildGeneral()
+    {
+        DesktopShortcutCheck.IsChecked = Shortcuts.Exists(Shortcuts.DesktopPath);
+        StartupShortcutCheck.IsChecked = Shortcuts.Exists(Shortcuts.StartupPath);
+        KeepPanelOpenCheck.IsChecked = _app.Settings.KeepPanelOpen;
+
+        if (Shortcuts.IsRunningFromTemp)
+        {
+            DesktopShortcutCheck.IsEnabled = false;
+            StartupShortcutCheck.IsEnabled = false;
+            ShortcutStatus.Text = "zip を展開してから開くと、ここを変えられます。";
+        }
+    }
+
+    private void DesktopShortcut_Click(object sender, RoutedEventArgs e) =>
+        ChangeShortcut(DesktopShortcutCheck, Shortcuts.DesktopPath);
+
+    private void StartupShortcut_Click(object sender, RoutedEventArgs e) =>
+        ChangeShortcut(StartupShortcutCheck, Shortcuts.StartupPath);
+
+    private void ChangeShortcut(CheckBox box, string path)
+    {
+        var ok = Shortcuts.Set(path, box.IsChecked == true);
+        box.IsChecked = Shortcuts.Exists(path); // できなかったときは元の状態に戻す
+        if (ok) SetStatus(ShortcutStatus, "✓ 保存しました", new SolidColorBrush(Color.FromRgb(0x15, 0x80, 0x3D)));
+        else SetStatus(ShortcutStatus, "⚠ 変更できませんでした", new SolidColorBrush(Color.FromRgb(0xC2, 0x41, 0x0C)));
+    }
+
+    private void KeepPanelOpen_Click(object sender, RoutedEventArgs e)
+    {
+        _app.Settings.KeepPanelOpen = KeepPanelOpenCheck.IsChecked == true;
+        _app.Settings.Save();
     }
 
     // ───────────── 翻訳 ─────────────
@@ -354,6 +391,62 @@ public partial class SettingsWindow : Window
         }
 
         BuildPickerSettings();
+
+        foreach (var box in new[] { PanelPasteKeyBox, PanelChooseKeyBox })
+        {
+            box.Formatter = HotkeyFormat.Display;
+            box.HotkeyEntered += OnPanelKeyEntered;
+            box.RecordingStarted += _app.SuspendHotkeys;
+            box.RecordingEnded += _app.ResumeHotkeys;
+        }
+        ShowPanelKeys();
+    }
+
+    // ───────────── パネルで貼り付けるキー ─────────────
+
+    private void ShowPanelKeys()
+    {
+        PanelPasteKeyBox.Hotkey = _app.Settings.PanelPasteKey;
+        PanelChooseKeyBox.Hotkey = _app.Settings.PanelChooseKey;
+    }
+
+    private void OnPanelKeyEntered(HotkeyBox box, string text)
+    {
+        var s = _app.Settings;
+        var isPaste = box == PanelPasteKeyBox;
+        var shown = HotkeyFormat.Display(text);
+
+        string? error = null;
+        if (!HotkeyFormat.TryParseCombo(text, out var mods, out _) || (mods & Native.MOD_WIN) != 0)
+            error = "⚠ このキーは使えません";
+        else if (new[] { "Escape", "Delete", "Ctrl+F" }.Any(k => HotkeyFormat.SameKey(k, text)))
+            error = $"⚠ 「{shown}」はパネルで別の働き（閉じる・削除・検索）があるため使えません";
+        else if (HotkeyFormat.SameKey(isPaste ? s.PanelChooseKey : s.PanelPasteKey, text))
+            error = $"⚠ 「{shown}」はもう一方の操作で使っています";
+        else if (App.HotkeyActions.Any(a => HotkeyFormat.SameKey(s.GetHotkey(a), text)))
+            error = $"⚠ 「{shown}」は上のショートカットキーで使っています";
+
+        if (error != null)
+        {
+            SetStatus(PanelKeyStatus, error, new SolidColorBrush(Color.FromRgb(0xC2, 0x41, 0x0C)));
+            return;
+        }
+
+        if (isPaste) s.PanelPasteKey = text;
+        else s.PanelChooseKey = text;
+        s.Save();
+        ShowPanelKeys();
+        SetStatus(PanelKeyStatus, "✓ 保存しました", new SolidColorBrush(Color.FromRgb(0x15, 0x80, 0x3D)));
+    }
+
+    private void ResetPanelKeys_Click(object sender, RoutedEventArgs e)
+    {
+        var d = new AppSettings();
+        _app.Settings.PanelPasteKey = d.PanelPasteKey;
+        _app.Settings.PanelChooseKey = d.PanelChooseKey;
+        _app.Settings.Save();
+        ShowPanelKeys();
+        SetStatus(PanelKeyStatus, "✓ 初期設定に戻しました", new SolidColorBrush(Color.FromRgb(0x15, 0x80, 0x3D)));
     }
 
     // ───────────── 背景の不透明度 ─────────────

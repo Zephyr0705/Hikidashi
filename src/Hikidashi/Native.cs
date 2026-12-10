@@ -47,6 +47,21 @@ internal static class Native
     [DllImport("user32.dll")]
     public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
 
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetClassName(IntPtr hWnd, System.Text.StringBuilder name, int maxCount);
+
+    /// <summary>貼り付け先になれるウィンドウか（自分の画面とタスクバーは除く）。</summary>
+    public static bool IsPasteTarget(IntPtr hWnd)
+    {
+        if (hWnd == IntPtr.Zero) return false;
+        GetWindowThreadProcessId(hWnd, out var pid);
+        if (pid == (uint)Environment.ProcessId) return false;
+        var name = new System.Text.StringBuilder(256);
+        GetClassName(hWnd, name, name.Capacity);
+        return name.ToString() is not ("Shell_TrayWnd" or "Shell_SecondaryTrayWnd"
+            or "NotifyIconOverflowWindow" or "TopLevelWindowForOverflowXamlIsland");
+    }
+
     [DllImport("user32.dll", SetLastError = true)]
     public static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, uint flags);
 

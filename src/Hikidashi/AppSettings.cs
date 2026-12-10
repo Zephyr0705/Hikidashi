@@ -25,6 +25,12 @@ public sealed class AppSettings
     /// <summary>テキスト読み取りのキー（段階4で使う）。</summary>
     public string TextReadHotkey { get; set; } = "";
 
+    /// <summary>初回の案内（ショートカット・自動起動を聞く画面）を出し終えた。</summary>
+    public bool WelcomeDone { get; set; }
+
+    /// <summary>ほかの場所をクリックしても、パネルを出したままにする。</summary>
+    public bool KeepPanelOpen { get; set; } = true;
+
     // ───────────── 貼り方 ─────────────
 
     /// <summary>テキストと画像が混ざっているとき、いつもこの貼り方にする（null ならポップアップで選ぶ）。</summary>
@@ -35,6 +41,12 @@ public sealed class AppSettings
 
     /// <summary>ドラッグで渡すときの貼り方（パネル上部で選ぶ）。</summary>
     public PasteMode DragPasteMode { get; set; } = PasteMode.Combined;
+
+    /// <summary>パネルで選んだ項目を貼るキー（1件ならそのまま貼り、複数なら一覧を出す）。</summary>
+    public string PanelPasteKey { get; set; } = "Enter";
+
+    /// <summary>パネルで「貼り方を選ぶ」ポップアップを出すキー。</summary>
+    public string PanelChooseKey { get; set; } = "Shift+Enter";
 
     /// <summary>ポップアップの操作キー（WPF の Key の名前）。</summary>
     public string PopupKeyUp { get; set; } = "Up";

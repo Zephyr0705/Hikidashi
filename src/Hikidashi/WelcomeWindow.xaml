@@ -1,0 +1,23 @@
+<Window x:Class="Hikidashi.WelcomeWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Hikidashi の初期設定"
+        SizeToContent="WidthAndHeight"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="Yu Gothic UI, Segoe UI"
+        FontSize="13"
+        Background="White">
+    <StackPanel Margin="28,22,28,20" Width="420">
+        <TextBlock Text="Hikidashi へようこそ" FontSize="18" FontWeight="SemiBold" />
+        <TextBlock x:Name="NoteText" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="#666" />
+
+        <CheckBox x:Name="DesktopCheck" Margin="0,18,0,0" VerticalContentAlignment="Center"
+                  Content="デスクトップにショートカットを作る" />
+        <CheckBox x:Name="StartupCheck" Margin="0,12,0,0" VerticalContentAlignment="Center"
+                  Content="Windows の起動時に自動で起動する（スタートアップ）" />
+
+        <Button x:Name="OkButton" Content="はじめる" IsDefault="True" HorizontalAlignment="Right" MinWidth="110" Padding="12,6"
+                Margin="0,24,0,0" Click="Ok_Click" />
+    </StackPanel>
+</Window>

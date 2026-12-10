@@ -522,7 +522,7 @@ internal sealed class PastePicker : Window
     }
 
     /// <summary>Alt・Shift・Win を離すのを少し待つ（押したままだと、送る Ctrl+V が別のキーになってしまう）。</summary>
-    private static async Task WaitModifiersReleased(bool includeCtrl)
+    internal static async Task WaitModifiersReleased(bool includeCtrl)
     {
         var mask = Native.MOD_ALT | Native.MOD_SHIFT | Native.MOD_WIN | (includeCtrl ? Native.MOD_CONTROL : 0);
         for (var i = 0; i < 20 && (CurrentMods() & mask) != 0; i++) await Task.Delay(50);

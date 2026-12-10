@@ -85,6 +85,14 @@ public partial class App : Application
                 string.Join("、", failed.Select(a => $"{HotkeyLabel(a)}（{Settings.GetHotkey(a)}）")) +
                 "。設定画面で変更できます。", isWarning: true);
         }
+
+        Shortcuts.RepairBroken();
+        if (!Settings.WelcomeDone)
+        {
+            var welcome = new WelcomeWindow(this);
+            welcome.Show();
+            welcome.Activate();
+        }
     }
 
     // ───────────── ショートカットキー ─────────────

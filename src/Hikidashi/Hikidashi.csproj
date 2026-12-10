@@ -11,8 +11,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>Hikidashi</AssemblyName>
     <RootNamespace>Hikidashi</RootNamespace>
+    <!-- exe とショートカットのアイコン -->
+    <ApplicationIcon>Hikidashi.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <!-- WinForms 向けの DPI 警告。WPF では manifest で設定するのが正しいので抑止 -->
     <NoWarn>$(NoWarn);WFO0003</NoWarn>
   </PropertyGroup>

@@ -33,6 +33,21 @@ public partial class PanelWindow : Window
         {
             if (IsVisible && !_hiding) ViewModel.Refresh();
         };
+
+        Activated += (_, _) => UpdateHelpText(); // 出したまま設定を変えたとき用
+
+        // 出したままほかのアプリを使えるので、最後に使ったアプリを貼り付け先として覚え直す
+        var watch = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };
+        watch.Tick += (_, _) =>
+        {
+            var foreground = Native.GetForegroundWindow();
+            if (IsOpen && Native.IsPasteTarget(foreground)) _previousWindow = foreground;
+        };
+        IsVisibleChanged += (_, _) =>
+        {
+            if (IsVisible) watch.Start();
+            else watch.Stop();
+        };
     }
 
     public PanelViewModel ViewModel { get; }
@@ -43,7 +58,8 @@ public partial class PanelWindow : Window
 
     public void Toggle()
     {
-        if (IsOpen) HideAnimated(restoreFocus: true);
+        // ほかのアプリを使っている間に閉じるときは、そのアプリの前面をそのままにする
+        if (IsOpen) HideAnimated(restoreFocus: IsActive);
         else ShowPanel();
     }
 
@@ -71,6 +87,7 @@ public partial class PanelWindow : Window
         ViewModel.ClearSelection();
         ViewModel.Refresh();
         UpdateDragModeButton();
+        UpdateHelpText();
         Scroller.ScrollToTop();
         HideToast();
         Root.Background = AppSettings.BackgroundBrush(0x1F, 0x1F, 0x1F, _app.Settings.PanelOpacity);
@@ -135,8 +152,50 @@ public partial class PanelWindow : Window
         Hide();
     }
 
+    /// <summary>押したキーが、設定したキー（"Ctrl+Enter" など）と同じか。</summary>
+    private static bool IsKey(KeyEventArgs e, string setting)
+    {
+        var key = e.Key == Key.System ? e.SystemKey : e.Key;
+        return HotkeyFormat.SameKey(HotkeyFormat.Format(Keyboard.Modifiers, key), setting);
+    }
+
+    /// <summary>文字の入力欄にいるとき、このキーは入力に使うものか（貼り付けに使わず、入力欄に渡す）。</summary>
+    private bool BelongsToTextBox(KeyEventArgs e)
+    {
+        if (Keyboard.FocusedElement is not TextBox box) return false;
+        if (box != SearchBox) return true; // 読み取り・翻訳の欄
+        var key = e.Key == Key.System ? e.SystemKey : e.Key;
+        if (key == Key.Return || key is >= Key.F1 and <= Key.F24) return false;
+        var mods = Keyboard.Modifiers;
+        if (mods == ModifierKeys.Control)
+            return key is Key.A or Key.C or Key.V or Key.X or Key.Y or Key.Z or Key.Left or Key.Right
+                or Key.Home or Key.End or Key.Back;
+        return (mods & (ModifierKeys.Control | ModifierKeys.Alt)) == 0; // ふつうの文字
+    }
+
+    /// <summary>上部の案内を、今の設定のキーに合わせる。</summary>
+    private void UpdateHelpText()
+    {
+        var paste = HotkeyFormat.Display(_app.Settings.PanelPasteKey);
+        var choose = HotkeyFormat.Display(_app.Settings.PanelChooseKey);
+        HelpText.Text = $"クリック：コピー　ダブルクリック / {paste}：貼り付け　Esc：閉じる";
+        HelpText.ToolTip =
+            "Ctrl / Shift + クリック：複数選択（選んだ順に並びます）\n" +
+            $"複数選んで {paste}：一覧から選んで貼る\n" +
+            $"{choose}：貼り方を選んで全部貼る\n" +
+            "ドラッグ：ほかのアプリへ渡す\n右クリック：ピン留め・翻訳・削除など\nDel：削除　Ctrl+F：検索";
+    }
+
     private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
     {
+        var choose = IsKey(e, _app.Settings.PanelChooseKey);
+        if ((choose || IsKey(e, _app.Settings.PanelPasteKey)) && !BelongsToTextBox(e))
+        {
+            e.Handled = true;
+            if (!e.IsRepeat && ViewModel.SelectedCount > 0) PasteSelection(forceChoose: choose);
+            return;
+        }
+
         switch (e.Key)
         {
             case Key.Escape:
@@ -155,16 +214,6 @@ public partial class PanelWindow : Window
                 SearchBox.SelectAll();
                 e.Handled = true;
                 break;
-            case Key.Enter:
-                if (Keyboard.FocusedElement is TextBox tb && tb != SearchBox) break; // 翻訳欄
-                if (e.IsRepeat) { e.Handled = true; break; }
-                if (ViewModel.SelectedCount > 0)
-                {
-                    // Shift+Enter：いつも貼り方を選ぶ
-                    PasteSelection(forceChoose: (Keyboard.Modifiers & ModifierKeys.Shift) != 0);
-                    e.Handled = true;
-                }
-                break;
             case Key.Delete:
                 if (Keyboard.FocusedElement is TextBox) break; // 翻訳欄の文字を選んでいるとき
                 if (ViewModel.SelectedCount > 0) DeleteSelected();
@@ -175,9 +224,12 @@ public partial class PanelWindow : Window
 
     private void Window_Deactivated(object? sender, EventArgs e)
     {
+        if (_app.Settings.KeepPanelOpen) return; // 出したまま、ほかのアプリで入力できる
         if (_modalOpen || _dragging) return; // 確認画面・ドラッグの間は引っ込めない
         HideAnimated(restoreFocus: false);
     }
+
+    private void ClosePanel_Click(object sender, RoutedEventArgs e) => HideAnimated(restoreFocus: true);
 
     // ───────────── 削除 ─────────────
 
@@ -845,6 +897,7 @@ public partial class PanelWindow : Window
         HideImmediately();
         Native.SetForegroundWindow(target);
         await Task.Delay(150); // 元のアプリが前面に戻るのを待つ
+        await PastePicker.WaitModifiersReleased(includeCtrl: false);
         await _app.Paster.PasteAsync(items, mode);
     }
 
@@ -860,6 +913,7 @@ public partial class PanelWindow : Window
 
         Native.SetForegroundWindow(target);
         await Task.Delay(120); // 元のアプリが前面に戻るのを待つ
+        await PastePicker.WaitModifiersReleased(includeCtrl: false);
         Native.SendCtrlV();
     }
 

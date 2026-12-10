@@ -203,17 +203,45 @@
 
                     <TextBlock Text="複数の項目を貼るとき" Style="{StaticResource SectionTitle}" />
                     <TextBlock Style="{StaticResource Note}"
-                               Text="複数の項目を選んで Enter を押すと、カーソルの近くに選んだ項目の一覧が出ます。Ctrl + ホイール（または Ctrl + 十字キー）で選んで Ctrl + V で貼り、続けて別の項目も貼れます（Ctrl なしの十字キーや Enter は、ふつうのカーソル移動・改行になります）。一覧のキーは下の「貼り付けの一覧の操作キー」で変えられます。Shift + Enter で貼ると、「まとめて貼る」「1枚の画像にまとめる」などの貼り方を選べます。" />
+                               Text="複数の項目を選んで Enter（下で変えられます）を押すと、カーソルの近くに選んだ項目の一覧が出ます。Ctrl + ホイール（または Ctrl + 十字キー）で選んで Ctrl + V で貼り、続けて別の項目も貼れます（Ctrl なしの十字キーや Enter は、ふつうのカーソル移動・改行になります）。一覧のキーは下の「貼り付けの一覧の操作キー」で変えられます。Shift + Enter で貼ると、「まとめて貼る」「1枚の画像にまとめる」などの貼り方を選べます。" />
                     <Border Style="{StaticResource Card}">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="200" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="複数の項目を Enter で貼るとき" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            <TextBlock Text="複数の項目を貼るときの動き" VerticalAlignment="Center" TextWrapping="Wrap" />
                             <ComboBox x:Name="PasteDefaultBox" Grid.Column="1" Width="360" HorizontalAlignment="Left"
                                       SelectionChanged="PasteDefaultBox_SelectionChanged" />
                         </Grid>
+                    </Border>
+
+                    <TextBlock Text="パネルで貼り付けるキー" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Style="{StaticResource Note}"
+                               Text="パネルで項目を選んだあとに押すキーです。「貼り付け」は、1 件ならそのまま貼り、複数なら一覧を出します。欄をクリックしてから、使いたいキー（Ctrl などとの組み合わせも可）を押してください。" />
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="200" />
+                                    <ColumnDefinition Width="220" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition />
+                                    <RowDefinition />
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="貼り付け（複数なら一覧を出す）" VerticalAlignment="Center" Margin="0,6" />
+                                <local:HotkeyBox x:Name="PanelPasteKeyBox" Grid.Column="1" AnyKey="True" />
+                                <TextBlock Grid.Row="1" Text="貼り方を選んで貼る" VerticalAlignment="Center" Margin="0,6" />
+                                <local:HotkeyBox x:Name="PanelChooseKeyBox" Grid.Row="1" Grid.Column="1" AnyKey="True" />
+                            </Grid>
+                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                <Button Content="初期設定に戻す" Click="ResetPanelKeys_Click" />
+                                <TextBlock x:Name="PanelKeyStatus" Margin="12,0,0,0" VerticalAlignment="Center"
+                                           FontSize="12" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </StackPanel>
                     </Border>
 
                     <TextBlock Text="貼り付けの一覧の操作キー" Style="{StaticResource SectionTitle}" />
@@ -248,7 +276,7 @@
 
                     <TextBlock Text="「貼り方を選ぶ」ポップアップの操作キー" Style="{StaticResource SectionTitle}" />
                     <TextBlock Style="{StaticResource Note}"
-                               Text="Shift + Enter で出る「貼り方を選ぶ」ポップアップで使います。欄をクリックしてから、使いたいキーを1つ押してください。数字の 1〜9（その番号をすぐ選ぶ）は使えません。" />
+                               Text="「貼り方を選んで貼る」キー（初期設定は Shift + Enter）で出るポップアップで使います。欄をクリックしてから、使いたいキーを1つ押してください。数字の 1〜9（その番号をすぐ選ぶ）は使えません。" />
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
                             <Grid x:Name="PopupKeyGrid">
@@ -379,6 +407,33 @@
                                            Foreground="#666" VerticalAlignment="Center" Margin="10,0,0,0" />
                             </StackPanel>
                             <TextBlock x:Name="TestResult" TextWrapping="Wrap" Margin="0,8,0,0" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </TabItem>
+
+        <TabItem Header="全般" Padding="16,6">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="20,0,20,20">
+                    <TextBlock Text="起動" Style="{StaticResource SectionTitle}" />
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <CheckBox x:Name="DesktopShortcutCheck" Margin="0,4" Click="DesktopShortcut_Click"
+                                      Content="デスクトップにショートカットを置く" />
+                            <CheckBox x:Name="StartupShortcutCheck" Margin="0,4" Click="StartupShortcut_Click"
+                                      Content="Windows の起動時に自動で起動する（スタートアップ）" />
+                            <TextBlock x:Name="ShortcutStatus" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="パネル" Style="{StaticResource SectionTitle}" />
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <CheckBox x:Name="KeepPanelOpenCheck" Margin="0,4" Click="KeepPanelOpen_Click"
+                                      Content="ほかの場所をクリックしても、パネルを出したままにする" />
+                            <TextBlock Style="{StaticResource Note}" Margin="20,2,0,0"
+                                       Text="オフにすると、ほかの場所をクリックしたときにパネルが自動で引っ込みます。" />
                         </StackPanel>
                     </Border>
                 </StackPanel>
